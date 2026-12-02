@@ -4,70 +4,52 @@
 
 **URL**: https://lovable.dev/projects/0fe090fd-7935-4bc2-b4cd-aa3756afab12
 
-## How can I edit this code?
+## Getting started
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/0fe090fd-7935-4bc2-b4cd-aa3756afab12) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Install dependencies and run the Vite development server:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+This project uses Vite, TypeScript, React, shadcn-ui, and Tailwind CSS.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Restore a Supabase database backup locally
 
-**Use GitHub Codespaces**
+This repository already includes `supabase/config.toml`, so you do not need to run `supabase init` unless you are setting up a fresh project directory without the `supabase/` folder. You will need Docker and the [Supabase CLI](https://supabase.com/docs/guides/cli) installed, plus the backup file supplied for your project.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+1. Place `db_cluster.backup` in the repository root. Do not commit the backup; it may contain private or production data.
+2. Set the local Postgres version to the version used by the backup and start the database:
 
-## What technologies are used for this project?
+   ```sh
+   mkdir -p supabase/.temp
+   echo '15.6.1.115' > supabase/.temp/postgres-version
+   supabase db start --from-backup db_cluster.backup
+   ```
 
-This project is built with:
+3. Verify that the restored data is available:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+   ```sh
+   psql 'postgresql://postgres:postgres@localhost:54322/postgres'
+   ```
 
-## How can I deploy this project?
+To use local Auth, Storage, and Studio alongside the restored database, restart the local development stack:
 
-Simply open [Lovable](https://lovable.dev/projects/0fe090fd-7935-4bc2-b4cd-aa3756afab12) and click on Share -> Publish.
+```sh
+supabase stop
+supabase start
+```
 
-## Can I connect a custom domain to my Lovable project?
+Local restore requires Supabase Postgres version 15.1.0.55 or later. Backups from earlier hosted Postgres versions may fail to restore. If the restore fails, inspect and attach the logs from the `supabase_db_*` Docker container when seeking support.
 
-Yes, you can!
+A database started with the Supabase CLI is for local development only; it is not production-ready and must not be used outside local development.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Editing the project
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- Use [Lovable](https://lovable.dev/projects/0fe090fd-7935-4bc2-b4cd-aa3756afab12) to make changes that sync automatically to this repository.
+- Or clone the repository, install dependencies, and run the development server as described above. Pushed changes are reflected in Lovable.
+
+## Deployment
+
+Open the project in Lovable and select **Share → Publish**. For a custom domain, see [Lovable's custom domain guide](https://docs.lovable.dev/features/custom-domain#custom-domain).

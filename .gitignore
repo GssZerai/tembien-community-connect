@@ -16,6 +16,10 @@ dist-ssr
 .env.*
 !.env.example
 
+# Supabase local state and database backups
+supabase/.temp/
+db_cluster.backup
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
